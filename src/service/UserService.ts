@@ -66,10 +66,19 @@ export async function GetUserByIdService(id: number) {
     return user;
 }
 
-   export async function DeleteUserService(id: number) {
-       const result = await repo.delete(id);
-       if (result.affected === 0) {
-           throw new Error("USER_NOT_FOUND");
-       }
-   }
+export async function DeleteUserService(id: number) {
+    const result = await repo.delete(id);
+    if (result.affected === 0) {
+        throw new Error("USER_NOT_FOUND");
+    }
+}
 
+export async function GetUsersByNameIgnoreCaseService(name: string) {
+    const users = await repo
+        .createQueryBuilder("user")
+        .where("LOWER(user.name) LIKE LOWER(:name)", {name: `%${name}%`})
+        .getMany();
+    console.log("users", users);
+
+    return users;
+}

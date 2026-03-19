@@ -16,7 +16,8 @@
 		"express": "^5.2.1",
 		"pg": "^8.20.0",
 		"reflect-metadata": "^0.2.2",
-		"typeorm": "^0.3.28"
+		"typeorm": "^0.3.28",
+		"zod": "^4.3.6"
 	},
 	"devDependencies": {
 		"@types/express": "^5.0.6",

@@ -1,4 +1,3 @@
-// backend/src/service/OrderService.ts
 import {CreateOrderDto} from "../dto/OrderDto.js";
 import {AppDataSource} from "../config/configuration.js";
 import {OrderEntity} from "../entities/OrderEntity.js";
@@ -20,7 +19,7 @@ export async function CreateOrderService(data: CreateOrderDto) {
     const order = orderRepo.create({
         user,          // relación a UserEntity
         total: data.total,
-        items: data.items.map((item) => ({
+        items: data.items.map((item: any) => ({
             productId: item.productId, // número, no objeto
             quantity: item.quantity,
             sku: item.sku,

@@ -1,4 +1,3 @@
-// src/middlewares/validate.ts
 import { Request, Response, NextFunction } from "express";
 import { ZodTypeAny, ZodError } from "zod";
 

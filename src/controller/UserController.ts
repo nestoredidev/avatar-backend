@@ -1,7 +1,8 @@
 import {Request, Response} from "express";
 import {
     CreateUserService, DeleteUserService,
-    GetUserByIdService, GetUsersPaginatedService,
+    GetUserByIdService,
+    GetUsersByNameIgnoreCaseService, GetUsersPaginatedService,
     UpdateUserService
 } from "../service/UserService.js";
 import {successResponse, errorResponse} from "../utils/Response.js";
@@ -128,6 +129,51 @@ export const deleteUser = async (req: Request, res: Response) => {
         }
         console.error(error);
         return res.status(500).json(errorResponse("Error eliminando usuario"));
+    }
+};
+
+export const getUsersByNameIgnoreCase = async (req: Request, res: Response) => {
+    try {
+        const rawName = req.query.name as string | undefined;
+
+        if (!rawName) {
+            return res
+                .status(400)
+                .json(errorResponse("El parámetro 'name' es requerido"));
+        }
+
+        const name = rawName.trim();
+
+        if (!name) {
+            return res
+                .status(400)
+                .json(errorResponse("El parámetro 'name' no puede estar vacío"));
+        }
+
+        // (Opcional) longitud mínima
+        if (name.length < 2) {
+            return res
+                .status(400)
+                .json(errorResponse("El parámetro 'name' debe tener al menos 2 caracteres"));
+        }
+
+        const users = await GetUsersByNameIgnoreCaseService(name);
+
+        return res
+            .status(200)
+            .json(
+                successResponse("Usuarios encontrados correctamente", {
+                    items: users.map((user: any) => ({
+                        id: user.id,
+                        name: user.name,
+                    })),
+                }),
+            );
+    } catch (error: any) {
+        console.error(error);
+        return res
+            .status(500)
+            .json(errorResponse("Error buscando usuarios por nombre"));
     }
 };
 
