@@ -1,14 +1,47 @@
 import {Request, Response} from "express";
 import {
     CreateOrderService,
-    DeleteOrderByItemId,
+    DeleteOrderByItemId, GetAllOrdersService,
     GetOrderByUserId
 } from "../service/OrderService.js";
 import {errorResponse, successResponse} from "../utils/Response.js";
 
+
+export const getAllOrders = async (req: Request, res: Response) => {
+    try {
+        const orders = await GetAllOrdersService();
+        return res.status(200).json(
+            successResponse("Ordenes obtenidas correctamente",
+                orders.map((order) => ({
+                    id: order.id,
+                    user: {
+                        id: order.user.id,
+                        name: order.user.name,
+                    },
+                    total: order.total,
+                    date: order.createdAt,
+                    items: order.items.map((item) => ({
+                        id: item.id,
+                        productId: item.productId,
+                        sku: item.sku,
+                        price: item.price,
+                        quantity: item.quantity,
+                    })),
+                }))
+            )
+        );
+    } catch (err) {
+        console.log(err);
+        return res
+            .status(500)
+            .json(errorResponse("Error obteniendo los ordenes"));
+    }
+}
+
 export const createOrder = async (req: Request, res: Response) => {
     try {
         const order = await CreateOrderService(req.body);
+        console.log(order, "back");
 
         return res.status(201).json(
             successResponse("Orden creada correctamente", {
@@ -45,9 +78,14 @@ export const getOrdersByUserId = async (req: Request, res: Response) => {
         const orders = await GetOrderByUserId(Number(userId));
 
         return res.status(200).json(
-            successResponse("Órdenes obtenidas correctamente", orders.map((order) => ({
+            successResponse("Órdenes obtenidas correctamente",orders.map((order) => ({
                 id: order.id,
+                user: {
+                    id: order.user.id,
+                    name: order.user.name,
+                },
                 total: order.total,
+                date: order.createdAt,
                 items: order.items.map((item) => ({
                     id: item.id,
                     productId: item.productId,

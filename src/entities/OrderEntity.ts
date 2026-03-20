@@ -24,9 +24,9 @@ export class OrderEntity {
     })
     items!: OrderItemEntity[];
 
-    @CreateDateColumn()
+    @CreateDateColumn({type: "timestamptz"})
     createdAt!: Date;
 
-    @UpdateDateColumn()
+    @UpdateDateColumn({type: "timestamptz"})
     updatedAt!: Date;
 }

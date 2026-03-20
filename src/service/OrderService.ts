@@ -8,28 +8,34 @@ const orderRepo = AppDataSource.getRepository(OrderEntity);
 const orderItemRepo = AppDataSource.getRepository(OrderItemEntity);
 const userRepo = AppDataSource.getRepository(UserEntity);
 
+export async function GetAllOrdersService() {
+    const orders = await orderRepo.find({
+        relations: ["items", "user"],
+        order: {
+            createdAt: "DESC",
+        }
+    });
+
+    return orders;
+}
+
+
 export async function CreateOrderService(data: CreateOrderDto) {
-    // 1. Verificar que el usuario exista (opcional pero recomendado)
     const user = await userRepo.findOne({where: {id: data.userId}});
     if (!user) {
         throw new Error("USER_NOT_FOUND");
     }
-
-    // 2. Crear la orden con sus items
     const order = orderRepo.create({
-        user,          // relación a UserEntity
+        user,
         total: data.total,
         items: data.items.map((item: any) => ({
-            productId: item.productId, // número, no objeto
+            productId: item.productId,
             quantity: item.quantity,
             sku: item.sku,
             price: item.price,
         })),
     });
-
-    // 3. Guardar: gracias a cascade en OrderEntity.items, también guarda items
     await orderRepo.save(order);
-
     return order;
 }
 

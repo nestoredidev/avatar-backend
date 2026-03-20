@@ -17,7 +17,7 @@ export class OrderItemEntity {
     @Column({type: 'varchar', nullable: true, length: 50})
     sku!: string;
 
-    @Column({type: 'int', nullable: true})
+    @Column({type: 'decimal', precision: 10, scale: 2, default: 0})
     price!: number;
 
     @Column({type: 'int', nullable: true})
